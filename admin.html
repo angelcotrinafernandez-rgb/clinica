@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Panel · Clínica Dental</title>
+<link rel="manifest" href="manifest-panel.webmanifest">
+<meta name="theme-color" content="#0f172a">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+<div class="view active" id="vA">
+  <div class="lw" id="lS">
+    <div class="lb">
+      <h1>🔐 Panel Admin</h1>
+      <input type="password" id="pI" placeholder="Contraseña" onkeypress="if(event.key==='Enter')doL()">
+      <button onclick="doL()">Entrar</button>
+      <p class="le" id="lE">❌ Contraseña incorrecta</p>
+    </div>
+  </div>
+  <div class="pa" id="pA">
+    <div class="tb">
+      <h2>🦷 Panel Pro</h2>
+      <div class="ta">
+        <button class="bs bs-n" onclick="oN()">➕ Nueva</button>
+        <button class="bs bs-c" onclick="oC()">⚙️ Config</button>
+        <button class="bs bs-nf" id="bN" onclick="tN()">🔔<span class="d"></span></button>
+        <button class="bs bs-g" onclick="oBk()">💾 Backup</button>
+        <button class="bs bs-e" onclick="eX()">📥 Excel</button>
+        <button class="bs bs-o" onclick="doO()">🚪</button>
+      </div>
+    </div>
+    <div class="subnav">
+      <button data-p="dash" class="active" onclick="subP('dash',this)">📊 Dashboard</button>
+      <button data-p="citas" onclick="subP('citas',this)">📅 Citas</button>
+      <button data-p="pac" onclick="subP('pac',this)">👥 Pacientes</button>
+      <button data-p="doc" onclick="subP('doc',this)">🩺 Doctores</button>
+      <button data-p="serv" onclick="subP('serv',this)">🦷 Servicios</button>
+      <button data-p="bloq" onclick="subP('bloq',this)">🚫 Bloqueos</button>
+      <button data-p="conta" onclick="subP('conta',this)">🧾 Contabilidad</button>
+      <button data-p="qr" onclick="subP('qr',this)">🎨 QR</button>
+    </div>
+
+    <div class="panel active" id="pDash">
+      <div class="ds">
+        <div class="kpi-grid" id="kpiGrid"></div>
+        <div class="tw" style="padding:20px;margin-bottom:15px">
+          <h3 style="color:var(--primary-dark);margin-bottom:12px">📈 Ocupación últimos 7 días</h3>
+          <div id="chartOcup"></div>
+        </div>
+        <div class="tw" style="padding:20px">
+          <h3 style="color:var(--primary-dark);margin-bottom:12px">🦷 Servicios más demandados (mes actual)</h3>
+          <div id="chartServ"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel" id="pCitas">
+      <div class="ds">
+        <div class="ss">
+          <div class="sc" onclick="sF('')"><div class="sn" id="sT">0</div><div class="sl">Total</div></div>
+          <div class="sc pre" onclick="sF('pre-agendada')"><div class="sn" id="sPre">0</div><div class="sl">Pre-agendadas</div></div>
+          <div class="sc w" onclick="sF('pendiente')"><div class="sn" id="sP">0</div><div class="sl">Pendientes</div></div>
+          <div class="sc s" onclick="sF('confirmada')"><div class="sn" id="sC">0</div><div class="sl">Confirmadas</div></div>
+          <div class="sc d" onclick="sF('cancelada')"><div class="sn" id="sX">0</div><div class="sl">Canceladas</div></div>
+        </div>
+        <div class="ts">
+          <button class="tab active" onclick="gT('t',this)">📋 Tabla</button>
+          <button class="tab" onclick="gT('c',this)">📅 Calendario</button>
+        </div>
+        <div class="vt active" id="vT">
+          <div class="fl">
+            <input type="text" id="fS" placeholder="🔍 Buscar..." oninput="rT()">
+            <select id="fE" onchange="rT()"><option value="">Todos</option><option value="pre-agendada">Pre-agendadas</option><option value="pendiente">Pendientes</option><option value="confirmada">Confirmadas</option><option value="cancelada">Canceladas</option></select>
+            <select id="fV" onchange="rT()"><option value="">Servicios</option></select>
+            <select id="fDoc" onchange="rT()"><option value="">Doctores</option></select>
+          </div>
+          <div class="tw"><table><thead><tr><th>Fecha/Hora</th><th>Paciente</th><th>Teléfono</th><th>Servicio</th><th>Doctor</th><th>Estado</th><th>Acciones</th></tr></thead><tbody id="tB"></tbody></table></div>
+        </div>
+        <div class="vt" id="vC">
+          <div class="cc"><div class="ct" id="cT"></div><div class="cn"><button class="cb cb-t" onclick="irHoy()">Hoy</button><button class="cb" onclick="cambiarMes(-1)">‹</button><button class="cb" onclick="cambiarMes(1)">›</button></div></div>
+          <div class="cg"><div class="ch"><div>Lun</div><div>Mar</div><div>Mié</div><div>Jue</div><div>Vie</div><div>Sáb</div><div>Dom</div></div><div class="cd" id="cB"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel" id="pPac">
+      <div class="ds">
+        <div class="fl">
+          <input type="text" id="pacS" placeholder="🔍 Buscar paciente..." oninput="rPac()">
+          <button class="bs bs-n" onclick="oNPac()">➕ Nuevo paciente</button>
+        </div>
+        <div class="tw"><table><thead><tr><th>Paciente</th><th>Teléfono</th><th>Email</th><th>NIF</th><th>Visitas</th><th>Última</th><th>Acciones</th></tr></thead><tbody id="pacB"></tbody></table></div>
+      </div>
+    </div>
+
+    <div class="panel" id="pDoc">
+      <div class="ds">
+        <button class="bs bs-n" onclick="oNDoc()">➕ Nuevo doctor</button>
+        <div id="docList" style="margin-top:15px"></div>
+      </div>
+    </div>
+
+    <div class="panel" id="pServ">
+      <div class="ds">
+        <button class="bs bs-n" onclick="oNServ()">➕ Nuevo servicio</button>
+        <div class="tw" style="margin-top:15px"><table><thead><tr><th>Servicio</th><th>Duración</th><th>Precio</th><th>IVA</th><th>Total</th><th>Activo</th><th>Acciones</th></tr></thead><tbody id="servB"></tbody></table></div>
+      </div>
+    </div>
+
+    <div class="panel" id="pBloq">
+      <div class="ds">
+        <button class="bs bs-n" onclick="oNBloq()">➕ Nuevo bloqueo</button>
+        <div class="tw" style="margin-top:15px"><table><thead><tr><th>Desde</th><th>Hasta</th><th>Doctor</th><th>Motivo</th><th>Acciones</th></tr></thead><tbody id="bloqB"></tbody></table></div>
+      </div>
+    </div>
+    <div class="panel" id="pConta">
+      <div class="ds">
+        <div class="ss" id="contaKpi"></div>
+        <div class="fl">
+          <button class="bs bs-n" onclick="oNFac()">🧾 Nueva factura</button>
+          <button class="bs bs-e" onclick="eX()">📥 Exportar Excel</button>
+        </div>
+        <div class="tw"><table><thead><tr><th>Nº / Fecha</th><th>Paciente</th><th>Concepto</th><th>Base</th><th>IVA</th><th>Total</th><th>Estado</th><th>Acciones</th></tr></thead><tbody id="facB"></tbody></table></div>
+      </div>
+    </div>
+    <div class="panel" id="pQR"><div class="ds"><div class="qw">
+    <h2>🎨 Generador de QR</h2>
+    <p>Genera QR profesionales listos para imprimir</p>
+    <div class="qc">
+      <h3>⚙️ URL del QR</h3>
+      <div class="qg">
+        <label>URL base<input type="text" id="gU" placeholder="Se detecta automáticamente"></label>
+        <label>Versión<input type="text" id="gV" value="1"></label>
+      </div>
+      <div class="qa"><div class="qu" id="gP">...</div><button class="qb2" onclick="gQ()">🔄 Regenerar</button></div>
+    </div>
+    <div class="qi2">
+      <h4>💡 Instrucciones</h4>
+      <ul>
+        <li>URL detectada <strong>automáticamente</strong> de GitHub Pages</li>
+        <li>Al escanear, el paciente reserva <strong>directamente</strong></li>
+        <li>QR generado <strong>localmente</strong>, sin APIs externas</li>
+      </ul>
+    </div>
+    <div class="qt">
+      <div class="qtc"><div class="qth"><h4>📄 Cartel A4</h4><div class="qta"><button class="qtb qtb-p" onclick="pT('a4')">🖨</button><button class="qtb qtb-d" onclick="dP('a4')">📥</button></div></div>
+        <div class="pa4" id="a4"><div class="lg"><span class="n1">Clínica</span> <span class="n2">Dental</span></div><div class="tg">Tu clínica de confianza</div><div class="qf2"><div class="qw2"><img class="qI" alt="QR"></div></div><div class="tb2">Pide tu cita<br>en 30 segundos</div><div class="ss2"><div class="st2"><div class="sn2">1</div><h5>Escanea</h5><p>Abre la cámara</p></div><div class="st2"><div class="sn2">2</div><h5>Elige</h5><p>Fecha y hora</p></div><div class="st2"><div class="sn2">3</div><h5>Confirma</h5><p>La clínica te llama</p></div></div><div class="pr2">⏱️ Te llamamos en 15 min</div><div class="ct2">📞 <strong class="dTV">Tel</strong> · 📍 <span class="dDT">Dir</span></div></div>
+      </div>
+      <div class="qtc"><div class="qth"><h4>💳 Tarjeta 9x5</h4><div class="qta"><button class="qtb qtb-p" onclick="pT('tk')">🖨</button><button class="qtb qtb-d" onclick="dP('tk')">📥</button></div></div>
+        <div class="ptk" id="tk"><div class="tq"><img class="qI" alt="QR"></div><div class="ti"><div class="tt">Pide tu cita<br>ahora</div><div class="ts">Escanea con tu móvil</div><div class="tp">⏱️ 15 min</div></div></div>
+      </div>
+      <div class="qtc"><div class="qth"><h4>📢 Escaparate</h4><div class="qta"><button class="qtb qtb-p" onclick="pT('ct')">🖨</button><button class="qtb qtb-d" onclick="dP('ct')">📥</button></div></div>
+        <div class="pct" id="ct"><div><div class="cl"><span class="n1">Clínica</span> <span class="n2">Dental</span></div></div><div><div class="ch2b">Pide tu<br>cita aquí</div><div class="cs2">Sin esperas</div></div><div class="cq"><div class="ci"><img class="qI" alt="QR"></div><div class="csc">📱 Escanea</div></div><div class="cst"><div class="csp"><div class="cspn">1</div><h5>Escanea</h5><p>Cámara</p></div><div class="csp"><div class="cspn">2</div><h5>Elige</h5><p>Día y hora</p></div><div class="csp"><div class="cspn">3</div><h5>Confirma</h5><p>Llamada</p></div></div><div class="cpr">⏱️ 15 min</div><div class="cft">📞 <strong class="dTV">Tel</strong> · 📍 <span class="dDT">Dir</span></div></div>
+      </div>
+      <div class="qtc"><div class="qth"><h4>🏥 Sobremesa</h4><div class="qta"><button class="qtb qtb-p" onclick="pT('sm')">🖨</button><button class="qtb qtb-d" onclick="dP('sm')">📥</button></div></div>
+        <div class="psm" id="sm"><div class="sq"><div class="si"><img class="qI" alt="QR"></div></div><div class="sin"><div class="slg"><span class="n1">Clínica</span> <span class="n2">Dental</span></div><div class="stt">¿Volverás pronto?<br>Pide tu cita</div><div class="ss3"><div class="sst"><strong>📱 Escanea</strong>móvil</div><div class="sst"><strong>✍️ Elige</strong>fecha</div><div class="sst"><strong>📞 Llamamos</strong>15 min</div></div><div class="spr">⏱️ Rápido</div></div></div>
+      </div>
+        
+</div>
+  </div>
+</div></div>
+</div>
+  </div>
+</div>
+
+<div class="ov" id="oC2"><div class="ob"><div class="oh"><h3>⚙️ Configuración</h3><button class="oc" onclick="cO('oC2')">×</button></div><div class="om">
+  <div class="cc2"><h4>✅ Actual</h4><div id="cCur"></div></div>
+  <form id="cF">
+    <div class="cs"><h4>🏥 Clínica</h4><div class="cg2"><div class="fi"><label>Nombre <span class="r">*</span></label><input type="text" id="cN" required></div><div class="fi"><label>Eslogan</label><input type="text" id="cE"></div></div></div>
+    <div class="cs"><h4>📞 Contacto</h4><div class="cg2"><div class="fi"><label>WhatsApp (código+número) <span class="r">*</span></label><input type="tel" id="cT2" required placeholder="34643371837"><small style="color:var(--muted)">Sin espacios</small></div><div class="fi"><label>Teléfono visible</label><input type="text" id="cTV"></div><div class="fi full"><label>Email</label><input type="email" id="cEm"></div><div class="fi full"><label>Dirección</label><input type="text" id="cDi"></div></div></div>
+    <div class="cs"><h4>🧾 Datos fiscales</h4><div class="cg2"><div class="fi"><label>Razón social</label><input type="text" id="cRaz"></div><div class="fi"><label>NIF/CIF</label><input type="text" id="cCif"></div><div class="fi"><label>Serie facturas</label><input type="text" id="cSer" placeholder="A"></div><div class="fi"><label>IVA por defecto %</label><input type="number" id="cIva" value="0" min="0" max="21"></div></div></div>
+    <div class="cs"><h4>🕐 Horario</h4><div class="cg2"><div class="fi"><label>Principal</label><input type="text" id="cH1"></div><div class="fi"><label>Secundario</label><input type="text" id="cH2"></div></div></div>
+    <div class="cs"><h4>🔐 Admin</h4><div class="fi"><label>Contraseña</label><input type="text" id="cP"></div></div>
+    <div class="cs"><h4>💬 Mensaje WhatsApp</h4><div class="fi full"><label>Plantilla</label><textarea id="cM" style="min-height:80px"></textarea></div></div>
+  </form>
+</div><div class="of"><button class="bm bm-c" onclick="cO('oC2')">Cancelar</button><button class="bm bm-w" onclick="rC()">🔄 Reset</button><button class="bm bm-s" onclick="sC()">💾 Guardar</button></div></div></div>
+
+<div class="ov" id="oCi"><div class="ob"><div class="oh"><h3 id="oCiT">➕ Nueva cita</h3><button class="oc" onclick="cO('oCi')">×</button></div><form id="ciF" class="om"><input type="hidden" id="eId"><div class="fg">
+  <div class="fi"><label>Nombre <span class="r">*</span></label><input type="text" name="nombre" required></div>
+  <div class="fi"><label>Teléfono <span class="r">*</span></label><input type="tel" name="telefono" required></div>
+  <div class="fi full"><label>Email</label><input type="email" name="email"></div>
+  <div class="fi"><label>Servicio <span class="r">*</span></label><select name="servicio" required id="ciServ"><option value="">Selecciona</option></select></div>
+  <div class="fi"><label>Doctor</label><select name="doctorId" id="ciDoc"><option value="">Sin asignar</option></select></div>
+  <div class="fi"><label>Estado</label><select name="estado"><option value="pre-agendada">Pre-agendada</option><option value="pendiente">Pendiente</option><option value="confirmada">Confirmada</option><option value="cancelada">Cancelada</option></select></div>
+  <div class="fi"><label>Fecha <span class="r">*</span></label><input type="date" name="fecha" required id="fM"></div>
+  <div class="fi"><label>Hora <span class="r">*</span></label><select name="hora" required id="ciHora"><option value="">Hora</option></select></div>
+  <div class="fi"><label>¿Primera?</label><select name="primeraVisita"><option value="Sí">Sí</option><option value="No">No</option></select></div>
+  <div class="fi full"><label>Comentarios</label><textarea name="comentarios"></textarea></div>
+</div></form><div class="of"><button class="bm bm-c" onclick="cO('oCi')">Cancelar</button><button class="bm bm-s" onclick="sCi()">💾 Guardar</button></div></div></div>
+
+<div class="ov" id="oPac"><div class="ob lg"><div class="oh"><h3>👤 Ficha paciente</h3><button class="oc" onclick="cO('oPac')">×</button></div><div class="om" id="pacFicha"></div></div></div>
+
+<div class="ov" id="oNPac2"><div class="ob"><div class="oh"><h3 id="oNPacT">➕ Nuevo paciente</h3><button class="oc" onclick="cO('oNPac2')">×</button></div><form id="pacF" class="om"><input type="hidden" id="pacId"><div class="fg">
+  <div class="fi"><label>Nombre <span class="r">*</span></label><input type="text" name="nombre" required></div>
+  <div class="fi"><label>Teléfono <span class="r">*</span></label><input type="tel" name="telefono" required></div>
+  <div class="fi"><label>Email</label><input type="email" name="email"></div>
+  <div class="fi"><label>NIF</label><input type="text" name="nif"></div>
+  <div class="fi full"><label>Dirección</label><input type="text" name="direccion"></div>
+  <div class="fi"><label>Fecha nacimiento</label><input type="date" name="fechaNac"></div>
+  <div class="fi"><label>Género</label><select name="genero"><option value="">—</option><option>Mujer</option><option>Hombre</option><option>Otro</option></select></div>
+  <div class="fi full"><label>Alergias</label><input type="text" name="alergias" placeholder="Penicilina, látex..."></div>
+  <div class="fi full"><label>Notas clínicas</label><textarea name="notas"></textarea></div>
+</div></form><div class="of"><button class="bm bm-c" onclick="cO('oNPac2')">Cancelar</button><button class="bm bm-s" onclick="sPac()">💾 Guardar</button></div></div></div>
+
+<div class="ov" id="oDoc"><div class="ob sm"><div class="oh"><h3 id="oDocT">➕ Nuevo doctor</h3><button class="oc" onclick="cO('oDoc')">×</button></div><form id="docF" class="om"><input type="hidden" id="docId">
+  <div class="fi"><label>Nombre <span class="r">*</span></label><input type="text" name="nombre" required></div>
+  <div class="fi" style="margin-top:12px"><label>Especialidad</label><input type="text" name="especialidad" placeholder="Odontología general, Ortodoncia..."></div>
+  <div class="fi" style="margin-top:12px"><label>Color</label><input type="color" name="color" value="#0ea5e9" style="height:45px"></div>
+  <div class="fi" style="margin-top:12px"><label>Nº colegiado</label><input type="text" name="colegiado"></div>
+  <div class="fi" style="margin-top:12px"><label>Email</label><input type="email" name="email"></div>
+</form><div class="of"><button class="bm bm-c" onclick="cO('oDoc')">Cancelar</button><button class="bm bm-s" onclick="sDoc()">💾 Guardar</button></div></div></div>
+
+<div class="ov" id="oServ"><div class="ob"><div class="oh"><h3 id="oServT">➕ Nuevo servicio</h3><button class="oc" onclick="cO('oServ')">×</button></div><form id="servF" class="om"><input type="hidden" id="servId">
+  <div class="fg">
+    <div class="fi full"><label>Nombre <span class="r">*</span></label><input type="text" name="nombre" required placeholder="Limpieza dental, Implante..."></div>
+    <div class="fi"><label>Duración (min) <span class="r">*</span></label><input type="number" name="duracion" value="30" min="10" step="5" required></div>
+    <div class="fi"><label>Precio base € <span class="r">*</span></label><input type="number" name="precio" value="0" min="0" step="0.01" required></div>
+    <div class="fi"><label>IVA %</label><select name="iva"><option value="0">0% (Sanidad)</option><option value="4">4%</option><option value="10">10%</option><option value="21">21%</option></select></div>
+    <div class="fi"><label>Color</label><input type="color" name="color" value="#0ea5e9" style="height:45px"></div>
+    <div class="fi full"><label>Descripción</label><textarea name="descripcion"></textarea></div>
+  </div>
+</form><div class="of"><button class="bm bm-c" onclick="cO('oServ')">Cancelar</button><button class="bm bm-s" onclick="sServ()">💾 Guardar</button></div></div></div>
+
+<div class="ov" id="oBloq"><div class="ob sm"><div class="oh"><h3>🚫 Nuevo bloqueo</h3><button class="oc" onclick="cO('oBloq')">×</button></div><form id="bloqF" class="om">
+  <div class="fi"><label>Desde (fecha) <span class="r">*</span></label><input type="date" name="fechaInicio" required id="bloqFI"></div>
+  <div class="fi" style="margin-top:12px"><label>Hasta (fecha) <span class="r">*</span></label><input type="date" name="fechaFin" required id="bloqFF"></div>
+  <div class="fi" style="margin-top:12px"><label>Doctor</label><select name="doctorId" id="bloqDoc"><option value="">Todos</option></select></div>
+  <div class="fi" style="margin-top:12px"><label>Motivo</label><input type="text" name="motivo" placeholder="Vacaciones, formación..."></div>
+</form><div class="of"><button class="bm bm-c" onclick="cO('oBloq')">Cancelar</button><button class="bm bm-s" onclick="sBloq()">💾 Guardar</button></div></div></div>
+
+<div class="ov" id="oBk"><div class="ob"><div class="oh"><h3>💾 Backup / Restaurar</h3><button class="oc" onclick="cO('oBk')">×</button></div><div class="om">
+  <div class="ch2">💡 Descarga un archivo JSON con <strong>todos los datos</strong> (citas, pacientes, doctores, servicios, configuración). Guárdalo en lugar seguro.</div>
+  <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:20px">
+    <button class="bm bm-s" style="flex:1;min-width:160px" onclick="exportBk()">📥 Descargar backup</button>
+    <button class="bm bm-w" style="flex:1;min-width:160px" onclick="document.getElementById('bkFile').click()">📤 Restaurar</button>
+    <input type="file" id="bkFile" accept=".json" style="display:none" onchange="importBk(event)">
+  </div>
+  <div class="ch2" style="background:#fef3c7;border-color:var(--warning)">⚠️ <strong>Cuidado al restaurar:</strong> se sobrescriben TODOS los datos actuales.</div>
+</div></div></div>
+
+<div class="ov" id="oD"><div class="ob sm"><div class="oh"><h3>📅 Citas del día</h3><button class="oc" onclick="cO('oD')">×</button></div><div class="om" id="dB"></div></div></div>
+
+<div class="big-notif" id="bigNotif">
+  <div class="big-card">
+    <div class="big-pulse">🔔</div>
+    <h1 class="big-title" id="bnTitle">¡NUEVA SOLICITUD DE CITA!</h1>
+    <p class="big-sub" id="bnSub">Un paciente acaba de reservar</p>
+    <div class="big-info">
+      <div class="big-name" id="bnNombre">—</div>
+      <div class="big-phone" id="bnTel">—</div>
+      <div class="big-servicio" id="bnServicio">—</div>
+      <div><span class="big-fecha" id="bnFecha">—</span></div>
+    </div>
+    <div class="big-actions">
+      <button class="big-btn big-btn-ok" onclick="bigConfirmar()">✅ CONFIRMAR</button>
+      <button class="big-btn big-btn-call" onclick="bigLlamar()">📞 LLAMAR</button>
+      <button class="big-btn big-btn-no" onclick="bigRechazar()">❌ RECHAZAR</button>
+    </div>
+    <button class="big-later" onclick="cerrarBigNotif()">Recordar más tarde</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<div class="ov" id="oFac"><div class="ob"><div class="oh"><h3 id="oFacT">🧾 Nueva factura</h3><button class="oc" onclick="cO('oFac')">×</button></div><form id="facF" class="om"><input type="hidden" id="facIdEdit"><input type="hidden" name="citaId"><div class="fg">
+  <div class="fi"><label>Fecha <span class="r">*</span></label><input type="date" name="fecha" required></div>
+  <div class="fi"><label>Estado</label><select name="estado"><option value="emitida">Emitida</option><option value="cobrada">Cobrada</option><option value="anulada">Anulada</option></select></div>
+  <div class="fi"><label>Paciente <span class="r">*</span></label><input type="text" name="pacienteNombre" required></div>
+  <div class="fi"><label>Teléfono</label><input type="tel" name="pacienteTel"></div>
+  <div class="fi full"><label>Concepto <span class="r">*</span></label><input type="text" name="concepto" required placeholder="Limpieza dental, Implante..."></div>
+  <div class="fi"><label>Base imponible € <span class="r">*</span></label><input type="number" name="base" value="0" min="0" step="0.01" required oninput="facCalc()"></div>
+  <div class="fi"><label>IVA %</label><select name="iva" onchange="facCalc()"><option value="0">0% (Sanidad)</option><option value="4">4%</option><option value="10">10%</option><option value="21">21%</option></select></div>
+  <div class="fi full"><label>Total con IVA</label><div id="facTotal" style="font-size:1.5rem;font-weight:800;color:var(--primary-dark);padding:8px 0">0.00 €</div></div>
+</div></form><div class="of"><button class="bm bm-c" onclick="cO('oFac')">Cancelar</button><button class="bm bm-s" onclick="sFac()">💾 Guardar</button></div></div></div>
+
+<script type="module">
+// ==================== FIREBASE ====================
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js';
+import { getFirestore, collection, doc, getDoc, getDocs, setDoc, addDoc, updateDoc, deleteDoc, onSnapshot, query, orderBy, serverTimestamp } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js';
+
+const firebaseConfig = {
+  apiKey: "AIzaSyBpy0r74g4-NQzUKVr-F9j3hqeSjoSyHyY",
+  authDomain: "clinica-aba55.firebaseapp.com",
+  projectId: "clinica-aba55",
+  storageBucket: "clinica-aba55.firebasestorage.app",
+  messagingSenderId: "211665768162",
+  appId: "1:211665768162:web:e036fb18332f914a6a18bb",
+  measurementId: "G-ETNCYQ9P2D"
+};
+
+const fbApp = initializeApp(firebaseConfig);
+const db = getFirestore(fbApp);
+
+// Exponer funciones de Firebase al window para que el código no-modular pueda usarlas
+window.FB = { db, collection, doc, getDoc, getDocs, setDoc, addDoc, updateDoc, deleteDoc, onSnapshot, query, orderBy, serverTimestamp };
+window.FB_READY = true;
+
+// Disparar evento para que el script principal se entere
+window.dispatchEvent(new Event('fb-ready'));
+</script>
+
+<script src="js/vendor/qrcode.min.js"></script>
+<script src="js/vendor/xlsx.full.min.js"></script>
+<script src="js/vendor/html2canvas.min.js" defer></script>
+<script src="js/shared.js"></script>
+<script src="js/admin.js"></script>
+<script>
+if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}
+</script>
+</body>
+</html>
