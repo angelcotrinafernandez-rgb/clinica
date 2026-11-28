@@ -607,6 +607,7 @@ window.dispatchEvent(new Event('fb-ready'));
 </script>
 
 <!-- App principal (no-modular, usa window.FB) -->
+<script>function tgAviso(t,x,p){try{fetch('https://avisos-hub.angelcdemo05.workers.dev/aviso',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({k:'fZdOut-VzxmMj0SajGdpIemW3TYVlw6r',programa:'Clínica dental',local:'Clínica (GitHub)',titulo:t,texto:x||'',prioridad:p||'importante'})}).catch(function(){})}catch(e){}}</script>
 <script>
 /* =================================================================
    CLÍNICA DENTAL PRO — con Firebase Firestore
@@ -798,7 +799,7 @@ function SRDOC(a){localStorage.setItem('doctores',JSON.stringify(a))}
 function SRSERV(a){localStorage.setItem('servicios',JSON.stringify(a))}
 function SRBLOQ(a){localStorage.setItem('bloqueos',JSON.stringify(a))}
 
-async function guardarCita(c){
+async function guardarCita(c){try{tgAviso('Nueva cita',(c.nombre||'')+' · '+(c.servicio||'')+' · '+(c.fecha||'')+' '+(c.hora||'')+(c.telefono?' · '+c.telefono:''));}catch(e){}
   if(fbReady){
     const id=c.id||uid('c');
     c._docId=id;
@@ -808,7 +809,7 @@ async function guardarCita(c){
     const r=R();r.push(c);SR(r);return c.id;
   }
 }
-async function actualizarCita(id,cambios){
+async function actualizarCita(id,cambios){try{if(cambios&&cambios.estado==='cancelada')tgAviso('Cita cancelada',(cambios.nombre||'')+' '+(cambios.fecha||'')+' '+(cambios.hora||''));}catch(e){}
   if(fbReady){
     const {db,doc,updateDoc}=window.FB;
     await updateDoc(doc(db,'citas',id),cambios);
